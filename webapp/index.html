@@ -175,8 +175,11 @@ code{background:var(--sea2);padding:1px 6px;border-radius:5px;font-size:12.5px}
       <input type="range" id="bud" aria-label="Бюджет на размещение в месяц" min="10000" max="1000000" step="5000" value="80000">
       <label class="l" for="budp">Готовые варианты бюджета</label>
       <select class="answer-select" id="budp"></select>
-      <label class="l">Длительность кампании</label>
-      <div id="c-dur" data-label="Длительность кампании"></div>
+      <label class="l" for="start-month">Начало рекламной кампании</label>
+      <select class="answer-select" id="start-month"></select>
+      <label class="l" for="duration">Длительность кампании</label>
+      <output class="big" id="duration-value" for="duration">3 мес.</output>
+      <input type="range" id="duration" min="1" max="12" step="1" value="3" aria-valuetext="3 мес.">
     </div>
 
     <div class="ph-nav">
@@ -212,7 +215,7 @@ code{background:var(--sea2);padding:1px 6px;border-radius:5px;font-size:12.5px}
 <tr><td>Формат точки</td><td>Если у бизнеса есть точка, гиперлокальные носители рядом с ней получают +2 балла. Для онлайн-бизнесов важнее охват по всему городу.</td></tr>
 <tr><td>Аудитория</td><td>Каждый носитель размечен по 8 сегментам. Например, аудитория кинотеатров по данным сайта на 62% состоит из людей 16–34 лет, у аптек «аудитория, которая реже пользуется интернетом», у МФЦ — деловая с доходом выше среднего.</td></tr>
 <tr><td>Цель</td><td>Цель учитывается при оценке соответствия каждого носителя.</td></tr>
-<tr><td>Сезон</td><td>Для предварительного расчёта используются условия межсезонья.</td></tr>
+<tr><td>Сезон</td><td>Сезон для предварительного расчёта определяется по месяцу старта. Если месяц неизвестен, используются условия межсезонья.</td></tr>
 <tr><td>Срок</td><td>Указатели размещаются минимум на 6 месяцев, поэтому при коротком сроке они исключаются. Печать и ролики оплачиваются один раз на всю кампанию.</td></tr>
 <tr><td>Креатив</td><td>Добавляет разовые расходы на изготовление по ценам с сайта: ролик в МФЦ от 3 000 ₽, ТВ-ролик от 8 000 ₽, аудиоролик от 3 500 ₽.</td></tr>
 </table></div>
@@ -220,7 +223,7 @@ code{background:var(--sea2);padding:1px 6px;border-radius:5px;font-size:12.5px}
 <h3>Алгоритм подбора</h3>
 <ol>
 <li><b>Пропуски.</b> Ответы можно пропустить. Тогда ниша и цель считаются нейтральными (средний балл), район — весь Большой Сочи, бюджет — стартовые 70 000 ₽, изготовление рекламных материалов закладывается в смету. В результате видно, что было пропущено.</li>
-<li><b>Фильтр.</b> Носитель исключается, если его нет в выбранных районах, он не работает в межсезонье, его минимальный срок длиннее кампании или минимальный пакет дороже бюджета. Причина каждого исключения показывается клиенту.</li>
+<li><b>Фильтр.</b> Носитель исключается, если его нет в выбранных районах, он не работает в расчётный сезон, его минимальный срок длиннее кампании или минимальный пакет дороже бюджета. Причина каждого исключения показывается клиенту.</li>
 <li><b>Скоринг.</b> Балл = 3×ниша + 2×аудитория + 2×цель + сезон + район + эффективность по CPM + приоритет группы.</li>
 <li><b>Сборка.</b> Берутся лучшие форматы, пока хватает бюджета: до 5 каналов, не больше 2 из одной группы (дом, улица, транспорт и т.д.). Остаток бюджета по кругу распределяется на дополнительные носители в пределах реального инвентаря района.</li>
 <li><b>Расчёт.</b> Контакты = единицы × контакты на единицу × сезонный коэффициент. Суммы, контакты и CPM ориентировочные.</li>
@@ -260,7 +263,7 @@ const outsideSochi=id=>id==='abkhazia'||id==='other';
 const MODE=[['point','Есть точка / офис'],['online','Онлайн / доставка']];
 const AUD=[['locals','Местные жители'],['tourists','Туристы'],['families','Семьи с детьми'],['youth','Молодёжь 16–30'],['business','Деловая аудитория'],['drivers','Автомобилисты'],['premium','Высокий доход'],['senior','Старшее поколение 45+'],['other','Другое']];
 const GOAL=[['leads','Звонки и заявки'],['awareness','Узнаваемость бренда'],['opening','Открытие новой точки'],['event','Событие / акция']];
-const DUR=[[1,'1 мес'],[3,'3 мес'],[6,'6 мес'],[12,'12 мес']];
+const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const GROUPS={home:['Жилые дома','#0f7c8c'],street:['Улица','#f2a541'],media:['Радио, ТВ, пресса','#7b61c9'],indoor:['Внутри заведений','#1f8a4c'],transit:['Транспорт','#d0533f'],resort:['Курорты','#2c8fd6'],promo:['Промо','#c9418f']};
 const B=(o)=>Object.assign({cafe:1,delivery:1,beauty:1,clinic:1,fitness:1,kids:1,realty:1,hotel:1,tour:1,auto:1,retail:1,ecom:1,repair:1,finance:1,events:1,b2b:0,transfer:1,pharma:1,edu:1},o);
 
@@ -479,7 +482,7 @@ const STATIONS=[['Европа плюс','104,4',58800,['youth','locals']],['А�
 
 /* ===================== СОСТОЯНИЕ ===================== */
 let P={};
-const S={biz:[],bizOther:'',distOther:'',audOther:'',dist:[],mode:[],aud:[],goal:[],budget:80000,dur:3};
+const S={biz:[],bizOther:'',distOther:'',audOther:'',dist:[],mode:[],aud:[],goal:[],budget:80000,startMonth:0,dur:3};
 const $=(s)=>document.querySelector(s);
 const rub=(n)=>Math.round(n).toLocaleString('ru-RU')+' ₽';
 const num=(n)=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+' млн':n>=1e4?Math.round(n/1000).toLocaleString('ru-RU')+' тыс.':Math.round(n).toLocaleString('ru-RU');
@@ -552,13 +555,29 @@ function renderBudget(){
 $('#biz-other').oninput=e=>{S.bizOther=e.target.value};
 $('#dist-other').oninput=e=>{S.distOther=e.target.value};
 $('#aud-other').oninput=e=>{S.audOther=e.target.value};
+const startMonth=$('#start-month');
+startMonth.add(new Option('Не знаю','0'));
+MONTHS.forEach((month,index)=>startMonth.add(new Option(month,index+1)));
+startMonth.onchange=()=>{S.startMonth=+startMonth.value};
+const duration=$('#duration');
+function renderDuration(){
+  duration.value=S.dur;
+  const label=S.dur+' мес.';
+  $('#duration-value').textContent=label;
+  duration.setAttribute('aria-valuetext',label);
+}
+duration.oninput=()=>{
+  S.dur=+duration.value;
+  renderDuration();
+};
 function renderInputs(){
   $('#aud-other').value=S.audOther;
   $('#dist-other').value=S.distOther;
   $('#biz-other').value=S.bizOther;
   answers('biz',BIZ,3);answers('dist',DIST);answers('mode',MODE);
   answers('aud',AUD,3);answers('goal',GOAL);
-  answers('dur',DUR);
+  startMonth.value=String(S.startMonth);
+  renderDuration();
   renderBudget();
 }
 budgetSelect.onchange=()=>{
@@ -573,7 +592,7 @@ budgetSelect.onchange=()=>{
 };
 $('#bud').oninput=e=>{S.budget=+e.target.value;renderBudget()};
 $('#next').onclick=run;
-$('#demo').onclick=()=>{Object.assign(S,{biz:['clinic'],bizOther:'',distOther:'',audOther:'',dist:['adler','khosta'],mode:['point'],aud:['locals','families','senior'],goal:['leads','opening'],budget:80000,dur:3});renderInputs();run()};
+$('#demo').onclick=()=>{Object.assign(S,{biz:['clinic'],bizOther:'',distOther:'',audOther:'',dist:['adler','khosta'],mode:['point'],aud:['locals','families','senior'],goal:['leads','opening'],budget:80000,startMonth:0,dur:3});renderInputs();run()};
 
 /* ===================== ДВИЖОК ПОДБОРА ===================== */
 function seasonK(f){
@@ -647,11 +666,13 @@ function resolveP(){
   const dist=[...new Set(catalogAreas.flatMap(id=>id==='central'?CENTRAL_DISTRICTS:[id]))];
   const customArea=S.distOther.trim().replace(/\s+/g,' ');
   const areaNames=areas.map(id=>id==='other'&&customArea?customArea:name(DIST,id));
-  P={biz:S.biz,dist,areaNames,hasOutsideAreas:areas.some(outsideSochi),mode:S.mode,aud:S.aud.filter(id=>id!=='other'),goal:S.goal,season:['off'],
-     budget:S.budget||70000,dur:S.dur||3,crea:'none',skipped:[]};
+  const month=S.startMonth;
+  const season=month>=5&&month<=9?'summer':month&&(month===12||month<=3)?'winter':'off';
+  P={biz:S.biz,dist,areaNames,hasOutsideAreas:areas.some(outsideSochi),mode:S.mode,aud:S.aud.filter(id=>id!=='other'),goal:S.goal,season:[season],startMonth:MONTHS[month-1]||'Не знаю',
+     budget:S.budget||70000,dur:S.dur,crea:'none',skipped:[]};
   if(!S.biz.length)P.skipped.push('ниша');if(!S.dist.length)P.skipped.push('район → весь Большой Сочи');if(!S.mode.length)P.skipped.push('формат работы');
   if(!S.aud.length)P.skipped.push('аудитория');if(!S.goal.length)P.skipped.push('цель');
-  if(!S.budget)P.skipped.push('бюджет → стартовый 70 000 ₽');if(!S.dur)P.skipped.push('срок → 3 мес');
+  if(!S.budget)P.skipped.push('бюджет → стартовый 70 000 ₽');
 }
 function run(){
   resolveP();
@@ -726,7 +747,7 @@ function render(plan,evals,rem){
   const audienceNames=S.aud.map(id=>id==='other'&&customAudience?customAudience:name(AUD,id));
   const prof=[businessName,'Районы: '+P.areaNames.join(', '),
     'ЦА: '+(audienceNames.length?audienceNames.join(', '):'не указано'),'Цель: '+(P.goal.length?P.goal.map(g=>name(GOAL,g)).join(', '):'не указано'),
-    'Бюджет: '+rub(P.budget)+'/мес · '+P.dur+' мес'].join('\n');
+    'Бюджет: '+rub(P.budget)+'/мес', 'Начало кампании: '+P.startMonth+' · '+P.dur+' мес'].join('\n');
   window.LAST={profile:prof,skipped:P.skipped.concat(P.hasOutsideAreas?['подбор только по районам Сочи из каталога']:[]).join('; '),dur:P.dur,
     channels:plan.map(p=>({name:p.r.f.name,units:p.r.items?p.picked.join('; '):(p.units+' × '+p.r.f.unit),cost:p.cost,contacts:Math.round(p.contacts)})),
     totals:{cost:T.cost,contacts:Math.round(T.contacts),one:T.one}};
@@ -735,7 +756,7 @@ function render(plan,evals,rem){
   if(P.hasOutsideAreas)h+='<p class="note">Подбор рассчитан для выбранных районов Сочи из каталога. Размещения на остальных территориях можно уточнить у менеджера.</p>';
   const na='<span style="color:var(--mute)">не указано</span>';
   h+='<div class="profile"><b>' +escapeHtml(businessName)+'</b> · '+P.areaNames.map(escapeHtml).join(', ')+' · '+(S.mode.length?P.mode.map(m=>name(MODE,m).toLowerCase()).join(', '):'формат работы '+na)
-   +'<br>ЦА: '+(audienceNames.length?audienceNames.map(escapeHtml).join(', '):na)+' · цель: '+(P.goal.length?P.goal.map(g=>name(GOAL,g).toLowerCase()).join(', '):na)+' · '+P.dur+' мес'
+   +'<br>ЦА: '+(audienceNames.length?audienceNames.map(escapeHtml).join(', '):na)+' · цель: '+(P.goal.length?P.goal.map(g=>name(GOAL,g).toLowerCase()).join(', '):na)+'<br>Начало кампании: '+P.startMonth+' · '+P.dur+' мес'
    +(P.skipped.length?'<div style="margin-top:6px;font-size:12.5px">Пропущено: '+P.skipped.join('; ')+'. Подбор сделан по средним данным; чем больше ответов, тем точнее план.</div>':'')+'</div>';
   h+='<div class="kpis">';
   h+='<div class="kpi hl"><div class="k">Оценка бюджета в месяц</div><div class="v">'+rub(T.cost)+'</div><div class="d">из '+rub(P.budget)+(rem>0?' · резерв '+rub(rem):'')+'</div></div>';
@@ -794,7 +815,7 @@ function render(plan,evals,rem){
 function resbar(){return '<div class="resbar"><h2>Ваш медиаплан</h2><div style="display:flex;gap:8px"><button class="btn s" onclick="editAnswers()">← Изменить ответы</button><button class="btn s" onclick="resetAll()">Новый подбор</button></div></div>'}
 function showResult(){$('#wizard').hidden=true;$('#result').hidden=false;window.scrollTo({top:0,behavior:'smooth'});if(window.TGA)TGA.onResult()}
 function editAnswers(){$('#result').hidden=true;$('#wizard').hidden=false;window.scrollTo({top:0});if(window.TGA)TGA.onWizard()}
-function resetAll(){Object.assign(S,{biz:[],bizOther:'',distOther:'',audOther:'',dist:[],mode:[],aud:[],goal:[],budget:80000,dur:3});renderInputs();editAnswers()}
+function resetAll(){Object.assign(S,{biz:[],bizOther:'',distOther:'',audOther:'',dist:[],mode:[],aud:[],goal:[],budget:80000,startMonth:0,dur:3});renderInputs();editAnswers()}
 function reason(p){
   const f=p.r.f;let t=f.why.replace('{inv}',p.r.inv!=null?(f.id==='mail'?(p.r.inv*1000).toLocaleString('ru-RU')+' ящиков':p.r.inv+' ед.'):'');
   const aud=P.aud.filter(a=>(f.aud[a]||0)>=3).map(a=>name(AUD,a).toLowerCase());
