@@ -44,6 +44,7 @@ main{padding:24px 20px 60px}
 .question h3{margin:0 0 4px;font-size:18px}
 .hint{color:var(--mute);font-size:13px;margin:0 0 10px}
 .dropdown summary,.answer-select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}
+.biz-other{cursor:text;font-size:16px}
 .dropdown-options{display:grid;margin-top:4px;max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
 .dropdown-options label{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:14px}
 .dropdown-options input{accent-color:var(--sea);width:18px;height:18px;flex:none;margin:0}
@@ -133,6 +134,10 @@ code{background:var(--sea2);padding:1px 6px;border-radius:5px;font-size:12.5px}
       <h3>Чем занимается бизнес?</h3>
       <p class="hint">Можно выбрать до 3 направлений. Если не знаете ответа на любой вопрос, пропустите его: подберём по средним данным</p>
       <div id="c-biz" data-label="Направления бизнеса"></div>
+      <div id="biz-other-field" hidden>
+        <label class="l" for="biz-other">Ваше направление бизнеса</label>
+        <input class="answer-select biz-other" id="biz-other" type="text" maxlength="120" placeholder="Например, фотостудия">
+      </div>
     </div>
 
     <div class="question">
@@ -242,7 +247,7 @@ code{background:var(--sea2);padding:1px 6px;border-radius:5px;font-size:12.5px}
 
 <script>
 /* ===================== СПРАВОЧНИКИ ===================== */
-const BIZ=[['cafe','Кафе / ресторан'],['delivery','Доставка еды'],['beauty','Салон красоты / барбершоп'],['clinic','Клиника / стоматология'],['fitness','Фитнес / спорт'],['kids','Детский центр / образование'],['realty','Недвижимость / застройщик'],['hotel','Отель / апартаменты'],['tour','Экскурсии / развлечения'],['auto','Авто: сервис, мойка, салон'],['retail','Магазин (офлайн)'],['ecom','Онлайн-магазин'],['repair','Ремонт / стройка / мебель'],['finance','Банк / юр. / фин. услуги'],['events','Мероприятия / концерты'],['b2b','B2B-услуги'],['transfer','Такси / трансфер / прокат авто'],['pharma','Аптека / медтовары'],['edu','Курсы / обучение взрослых']];
+const BIZ=[['cafe','Кафе / ресторан'],['delivery','Доставка еды'],['beauty','Салон красоты / барбершоп'],['clinic','Клиника / стоматология'],['fitness','Фитнес / спорт'],['kids','Детский центр / образование'],['realty','Недвижимость / застройщик'],['hotel','Отель / апартаменты'],['tour','Экскурсии / развлечения'],['auto','Авто: сервис, мойка, салон'],['retail','Магазин (офлайн)'],['ecom','Онлайн-магазин'],['repair','Ремонт / стройка / мебель'],['finance','Банк / юр. / фин. услуги'],['events','Мероприятия / концерты'],['b2b','B2B-услуги'],['transfer','Такси / трансфер / прокат авто'],['pharma','Аптека / медтовары'],['edu','Курсы / обучение взрослых'],['other','Другое']];
 const DIST=[['center','Центр (Навагинская, Курортный)'],['north','Донская, Заречный, Новая Заря'],['mamayka','Мамайка, Дагомыс, Лоо'],['areda','Завокзальный, Ареда'],['khostinsky','Бытха, Светлана, Мацеста, Раздольное'],['khosta','Хоста, Кудепста'],['adler','Адлер'],['sirius','Сириус'],['polyana','Красная Поляна'],['lazarevskoe','Лазаревское и побережье'],['all','Весь Большой Сочи']];
 const MODE=[['point','Есть точка / офис'],['city','Выезд по всему городу'],['online','Онлайн / доставка']];
 const AUD=[['locals','Местные жители'],['tourists','Туристы'],['families','Семьи с детьми'],['youth','Молодёжь 16–30'],['business','Деловая аудитория'],['drivers','Автомобилисты'],['premium','Высокий доход'],['senior','Старшее поколение 45+']];
@@ -467,10 +472,11 @@ const STATIONS=[['Европа плюс','104,4',58800,['youth','locals']],['А�
 
 /* ===================== СОСТОЯНИЕ ===================== */
 let P={};
-const S={biz:[],dist:[],mode:[],aud:[],goal:[],season:[],budget:80000,dur:3};
+const S={biz:[],bizOther:'',dist:[],mode:[],aud:[],goal:[],season:[],budget:80000,dur:3};
 const $=(s)=>document.querySelector(s);
 const rub=(n)=>Math.round(n).toLocaleString('ru-RU')+' ₽';
 const num=(n)=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+' млн':n>=1e4?Math.round(n/1000).toLocaleString('ru-RU')+' тыс.':Math.round(n).toLocaleString('ru-RU');
+const escapeHtml=text=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const name=(arr,id)=>(arr.find(x=>x[0]==id)||[,''])[1];
 
 function answers(key, options, max){
@@ -502,6 +508,7 @@ function answers(key, options, max){
         S[key]=key==='dist'&&id==='all'?['all']:[...selected.filter(value=>key!=='dist'||value!=='all'),id];
       }else S[key]=selected;
       update();
+      if(key==='biz'&&id==='other'&&input.checked)$('#biz-other').focus();
     };
     row.append(input,title);
     list.append(row);
@@ -509,6 +516,7 @@ function answers(key, options, max){
   });
   function update(){
     const selected=options.filter(([id])=>S[key].includes(id)).map(([,title])=>title);
+    if(key==='biz')$('#biz-other-field').hidden=!S.biz.includes('other');
     summary.textContent=selected.join(', ')||'Выбрать';
     summary.setAttribute('aria-label',label+': '+summary.textContent);
     inputs.forEach(input=>{
@@ -530,7 +538,9 @@ function renderBudget(){
   $('#budV').textContent=S.budget===null?'Не указан (расчёт от 70 000 ₽)':rub(S.budget);
   budgetSelect.value=S.budget===null?'':budgetPresets.includes(S.budget)?String(S.budget):'custom';
 }
+$('#biz-other').oninput=e=>{S.bizOther=e.target.value};
 function renderInputs(){
+  $('#biz-other').value=S.bizOther;
   answers('biz',BIZ,3);answers('dist',DIST);answers('mode',MODE);
   answers('aud',AUD,3);answers('goal',GOAL);answers('season',SEASON);
   answers('dur',DUR);
@@ -548,7 +558,7 @@ budgetSelect.onchange=()=>{
 };
 $('#bud').oninput=e=>{S.budget=+e.target.value;renderBudget()};
 $('#next').onclick=run;
-$('#demo').onclick=()=>{Object.assign(S,{biz:['clinic'],dist:['adler','khosta'],mode:['point'],aud:['locals','families','senior'],goal:['leads','opening'],season:['off'],budget:80000,dur:3});renderInputs();run()};
+$('#demo').onclick=()=>{Object.assign(S,{biz:['clinic'],bizOther:'',dist:['adler','khosta'],mode:['point'],aud:['locals','families','senior'],goal:['leads','opening'],season:['off'],budget:80000,dur:3});renderInputs();run()};
 
 /* ===================== ДВИЖОК ПОДБОРА ===================== */
 function seasonK(f){
@@ -683,7 +693,9 @@ function render(plan,evals,rem){
   plan.forEach(p=>{p.pc=prodCost(p.r.f,p.units);T.cost+=p.cost;T.contacts+=p.contacts;T.one+=p.pc.one});
   const cpm=T.cost/T.contacts*1000;
   const totalCampaign=T.cost*P.dur+T.one;
-  const prof=[(P.biz.length?P.biz.map(b=>name(BIZ,b)).join(', '):'Ниша не указана'),'Районы: '+P.dist.map(d=>name(DIST,d)).join(', '),
+  const businessNames=P.biz.map(b=>b==='other'&&S.bizOther.trim()?S.bizOther.trim().replace(/\s+/g,' '):name(BIZ,b));
+  const businessName=businessNames.join(', ')||'Ниша не указана';
+  const prof=[businessName,'Районы: '+P.dist.map(d=>name(DIST,d)).join(', '),
     'ЦА: '+(P.aud.length?P.aud.map(a=>name(AUD,a)).join(', '):'не указано'),'Цель: '+(P.goal.length?P.goal.map(g=>name(GOAL,g)).join(', '):'не указано'),
     'Бюджет: '+rub(P.budget)+'/мес · '+P.dur+' мес'].join('\n');
   window.LAST={profile:prof,skipped:P.skipped.join('; '),dur:P.dur,
@@ -692,7 +704,7 @@ function render(plan,evals,rem){
 
   let h=estimate;
   const na='<span style="color:var(--mute)">не указано</span>';
-  h+='<div class="profile"><b>'+(P.biz.length?P.biz.map(b=>name(BIZ,b)).join(', '):'Ниша не указана')+'</b> · '+P.dist.map(d=>name(DIST,d)).join(', ')+' · '+(S.mode.length?P.mode.map(m=>name(MODE,m).toLowerCase()).join(', '):'формат работы '+na)
+  h+='<div class="profile"><b>' +escapeHtml(businessName)+'</b> · '+P.dist.map(d=>name(DIST,d)).join(', ')+' · '+(S.mode.length?P.mode.map(m=>name(MODE,m).toLowerCase()).join(', '):'формат работы '+na)
    +'<br>ЦА: '+(P.aud.length?P.aud.map(a=>name(AUD,a).toLowerCase()).join(', '):na)+' · цель: '+(P.goal.length?P.goal.map(g=>name(GOAL,g).toLowerCase()).join(', '):na)+' · сезон: '+P.season.map(x=>name(SEASON,x).toLowerCase()).join(', ')+' · '+P.dur+' мес'
    +(P.skipped.length?'<div style="margin-top:6px;font-size:12.5px">Пропущено: '+P.skipped.join('; ')+'. Подбор сделан по средним данным; чем больше ответов, тем точнее план.</div>':'')+'</div>';
   h+='<div class="kpis">';
@@ -752,7 +764,7 @@ function render(plan,evals,rem){
 function resbar(){return '<div class="resbar"><h2>Ваш медиаплан</h2><div style="display:flex;gap:8px"><button class="btn s" onclick="editAnswers()">← Изменить ответы</button><button class="btn s" onclick="resetAll()">Новый подбор</button></div></div>'}
 function showResult(){$('#wizard').hidden=true;$('#result').hidden=false;window.scrollTo({top:0,behavior:'smooth'});if(window.TGA)TGA.onResult()}
 function editAnswers(){$('#result').hidden=true;$('#wizard').hidden=false;window.scrollTo({top:0});if(window.TGA)TGA.onWizard()}
-function resetAll(){Object.assign(S,{biz:[],dist:[],mode:[],aud:[],goal:[],season:[],budget:80000,dur:3});renderInputs();editAnswers()}
+function resetAll(){Object.assign(S,{biz:[],bizOther:'',dist:[],mode:[],aud:[],goal:[],season:[],budget:80000,dur:3});renderInputs();editAnswers()}
 function reason(p){
   const f=p.r.f;let t=f.why.replace('{inv}',p.r.inv!=null?(f.id==='mail'?(p.r.inv*1000).toLocaleString('ru-RU')+' ящиков':p.r.inv+' ед.'):'');
   const aud=P.aud.filter(a=>(f.aud[a]||0)>=3).map(a=>name(AUD,a).toLowerCase());
