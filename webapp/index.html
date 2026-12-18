@@ -207,7 +207,7 @@ code{background:var(--sea2);padding:1px 6px;border-radius:5px;font-size:12.5px}
 <tr><th>Параметр</th><th>На что влияет в подборе</th></tr>
 <tr><td>Ниша</td><td>Соответствие носителя нише (0–3). Например, в ТРЦ МореМолл нельзя рекламировать то, что конкурирует с арендаторами, поэтому ритейл и общепит там получают штраф. В ресторанах London Group нельзя рекламировать другие рестораны.</td></tr>
 <tr><td>Район</td><td>Сайт публикует инвентарь по районам: 60 000 почтовых ящиков, 2 070 стендов у подъездов, 290 стендов в лифтах, 68 мониторов СДЭК, аптеки, МФЦ. Приложение берёт столько носителей, сколько реально есть в выбранных районах.</td></tr>
-<tr><td>Формат точки</td><td>Если у бизнеса есть точка, гиперлокальные носители рядом с ней получают +2 балла. Для выездных и онлайн-бизнесов важнее охват по всему городу.</td></tr>
+<tr><td>Формат точки</td><td>Если у бизнеса есть точка, гиперлокальные носители рядом с ней получают +2 балла. Для онлайн-бизнесов важнее охват по всему городу.</td></tr>
 <tr><td>Аудитория</td><td>Каждый носитель размечен по 8 сегментам. Например, аудитория кинотеатров по данным сайта на 62% состоит из людей 16–34 лет, у аптек «аудитория, которая реже пользуется интернетом», у МФЦ — деловая с доходом выше среднего.</td></tr>
 <tr><td>Цель</td><td>Цель учитывается при оценке соответствия каждого носителя.</td></tr>
 <tr><td>Сезон</td><td>Пляжные кабинки работают только с мая по сентябрь. Туристические носители летом получают ×1,3 к охвату, Красная Поляна зимой ×1,4.</td></tr>
@@ -255,7 +255,7 @@ const BIZ=[['cafe','Кафе / ресторан'],['delivery','Доставка 
 const DIST=[['center','Центр'],['north','Донская, Заречный, Новая Заря'],['mamayka','Мамайка, Дагомыс, Лоо'],['areda','Завокзальный, Ареда'],['khostinsky','Бытха, Светлана, Мацеста, Раздольное'],['khosta','Хоста, Кудепста'],['adler','Адлер'],['sirius','Сириус'],['polyana','Красная Поляна'],['lazarevskoe','Лазаревское и побережье'],['abkhazia','Абхазия'],['central','Весь центральный Сочи'],['all','Весь Большой Сочи'],['other','Другое']];
 const CENTRAL_DISTRICTS=['center','north','areda'];
 const outsideSochi=id=>id==='abkhazia'||id==='other';
-const MODE=[['point','Есть точка / офис'],['city','Выезд по всему городу'],['online','Онлайн / доставка']];
+const MODE=[['point','Есть точка / офис'],['online','Онлайн / доставка']];
 const AUD=[['locals','Местные жители'],['tourists','Туристы'],['families','Семьи с детьми'],['youth','Молодёжь 16–30'],['business','Деловая аудитория'],['drivers','Автомобилисты'],['premium','Высокий доход'],['senior','Старшее поколение 45+']];
 const GOAL=[['leads','Звонки и заявки'],['awareness','Узнаваемость бренда'],['opening','Открытие новой точки'],['event','Событие / акция']];
 const SEASON=[['summer','Лето (май–сент.)'],['winter','Зима (дек.–март)'],['off','Межсезонье']];
@@ -620,7 +620,7 @@ function evaluate(f){
   const goal=P.goal.length?Math.max(...P.goal.map(g=>f.goals[g]??1)):Math.max(...Object.values(f.goals))*0.6;
   const hasS=x=>P.season.includes(x);let season=0;if(f.season==='summer')season=hasS('summer')?1.5:-1.5;if(f.season==='winter')season=hasS('winter')?1.5:0;
   if(f.tour&&hasS('summer')&&f.season!=='winter')season+=0.5;
-  let dist=0;if(f.local&&!r.viaTour)dist=P.mode.includes('point')?(inv!==null?2:1):P.mode.includes('city')?0.5:-1;if(f.geo&&!f.local&&inv&&!r.viaTour&&!P.dist.includes('all'))dist+=0.5;
+  let dist=0;if(f.local&&!r.viaTour)dist=P.mode.includes('point')?(inv!==null?2:1):P.mode.length? -1 : 0.5;if(f.geo&&!f.local&&inv&&!r.viaTour&&!P.dist.includes('all'))dist+=0.5;
   if(P.mode.length===1&&P.mode[0]==='online'&&f.id==='ukaz')dist-=2;
   const eff=Math.max(-2,Math.min(2,1.5-Math.log10(cpm/100)));
   const prio={street:3,transit:1.5,resort:1,home:0.5,indoor:0.5,promo:0,media:-1}[f.g]||0; // приоритет наружной рекламы
@@ -643,7 +643,7 @@ function resolveP(){
   const dist=[...new Set(catalogAreas.flatMap(id=>id==='central'?CENTRAL_DISTRICTS:[id]))];
   const customArea=S.distOther.trim().replace(/\s+/g,' ');
   const areaNames=areas.map(id=>id==='other'&&customArea?customArea:name(DIST,id));
-  P={biz:S.biz,dist,areaNames,hasOutsideAreas:areas.some(outsideSochi),mode:S.mode.length?S.mode:['city'],aud:S.aud,goal:S.goal,season:S.season.length?S.season:['off'],
+  P={biz:S.biz,dist,areaNames,hasOutsideAreas:areas.some(outsideSochi),mode:S.mode,aud:S.aud,goal:S.goal,season:S.season.length?S.season:['off'],
      budget:S.budget||70000,dur:S.dur||3,crea:'none',skipped:[]};
   if(!S.biz.length)P.skipped.push('ниша');if(!S.dist.length)P.skipped.push('район → весь Большой Сочи');if(!S.mode.length)P.skipped.push('формат работы');
   if(!S.aud.length)P.skipped.push('аудитория');if(!S.goal.length)P.skipped.push('цель');if(!S.season.length)P.skipped.push('сезон → межсезонье');
