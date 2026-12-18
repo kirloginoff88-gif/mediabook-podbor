@@ -261,7 +261,7 @@ const DIST=[['center','Центр'],['north','Донская, Заречный, 
 const CENTRAL_DISTRICTS=['center','north','areda'];
 const outsideSochi=id=>id==='abkhazia'||id==='other';
 const MODE=[['point','Есть точка / офис'],['online','Онлайн / доставка']];
-const AUD=[['locals','Местные жители'],['tourists','Туристы'],['families','Семьи с детьми'],['youth','Молодёжь 16–30'],['business','Деловая аудитория'],['drivers','Автомобилисты'],['premium','Высокий доход'],['senior','Старшее поколение 45+'],['other','Другое']];
+const AUD=[['locals','Местные жители'],['tourists','Туристы'],['families','Семьи с детьми'],['youth','Молодёжь 16–30'],['business','Деловая аудитория'],['drivers','Автомобилисты'],['premium','Высокий доход'],['senior','Старшее поколение 45+'],['men','Мужчины'],['women','Женщины'],['other','Другое']];
 const GOAL=[['leads','Звонки и заявки'],['awareness','Узнаваемость бренда'],['opening','Открытие новой точки'],['event','Событие / акция']];
 const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const GROUPS={home:['Жилые дома','#0f7c8c'],street:['Улица','#f2a541'],media:['Радио, ТВ, пресса','#7b61c9'],indoor:['Внутри заведений','#1f8a4c'],transit:['Транспорт','#d0533f'],resort:['Курорты','#2c8fd6'],promo:['Промо','#c9418f']};
@@ -668,7 +668,7 @@ function resolveP(){
   const areaNames=areas.map(id=>id==='other'&&customArea?customArea:name(DIST,id));
   const month=S.startMonth;
   const season=month>=5&&month<=9?'summer':month&&(month===12||month<=3)?'winter':'off';
-  P={biz:S.biz,dist,areaNames,hasOutsideAreas:areas.some(outsideSochi),mode:S.mode,aud:S.aud.filter(id=>id!=='other'),goal:S.goal,season:[season],startMonth:MONTHS[month-1]||'Не знаю',
+  P={biz:S.biz,dist,areaNames,hasOutsideAreas:areas.some(outsideSochi),mode:S.mode,aud:S.aud.filter(id=>!['other','men','women'].includes(id)),goal:S.goal,season:[season],startMonth:MONTHS[month-1]||'Не знаю',
      budget:S.budget||70000,dur:S.dur,crea:'none',skipped:[]};
   if(!S.biz.length)P.skipped.push('ниша');if(!S.dist.length)P.skipped.push('район → весь Большой Сочи');if(!S.mode.length)P.skipped.push('формат работы');
   if(!S.aud.length)P.skipped.push('аудитория');if(!S.goal.length)P.skipped.push('цель');
